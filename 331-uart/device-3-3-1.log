@@ -4,7 +4,7 @@
 устройство: 2e8a:000a
 серийный номер: 500315196058780C
 порт: /dev/ttyACM0
-начало: 2026-12-05T18:10:42
+начало: 2026-12-05T18:23:13
    0.000 --> 
    0.502 --> help
    0.503 <-- help
@@ -12,9 +12,9 @@
    0.503 <-- info             device passport
    0.503 <-- uptime           time since reset
    0.503 <-- led_enable       led on
-   0.504 <-- led_disable      led off
-   0.504 <-- led_blink        led blink
-   0.504 <-- led_period       led period ms: led_period [period]
+   0.503 <-- led_disable      led off
+   0.503 <-- led_blink        led blink
+   0.503 <-- led_period       led period ms: led_period [period]
    0.554 <-- button           button status
    0.554 <-- pi_start         start calculate pi: pi_start [terms]
    0.554 <-- pi               pi result
@@ -25,7 +25,7 @@
    1.557 <-- info
    1.557 <-- name: es-uart
    1.557 <-- version: 1.0.0
-   1.557 <-- project: es-uart
+   1.557 <-- project: 331-uart
    1.557 <-- repo: https://github.com/prichinenko/es-student
    1.557 <-- board: pico_16m
    1.557 <-- serial: 500315196058780C
@@ -35,17 +35,17 @@
    2.561 <-- edge pp
    2.561 <-- edge pp: rise 4.4 ms, fall 4.2 ms
    5.520 --> edge od
-   5.570 <-- edge od
-   6.373 <-- edge od: rise 176.7 ms, fall 4.2 ms
-  10.535 --> edge pp
-  10.585 <-- edge pp
-  10.585 <-- edge pp: rise 4.4 ms, fall 4.2 ms
-  13.544 --> edge od
+   5.571 <-- edge od
+   6.223 <-- edge od: rise 176.6 ms, fall 4.2 ms
+  10.536 --> edge pp
+  10.586 <-- edge pp
+  10.586 <-- edge pp: rise 4.4 ms, fall 4.2 ms
+  13.545 --> edge od
   13.595 <-- edge od
-  14.347 <-- edge od: rise 176.8 ms, fall 4.2 ms
+  14.247 <-- edge od: rise 176.6 ms, fall 4.2 ms
   18.560 --> edge xx
   18.610 <-- edge xx
-  18.610 <-- error: usage edge pp|od
+  18.611 <-- error: usage edge pp|od
   19.062 --> edge
   19.112 <-- edge
   19.112 <-- error: usage edge pp|od
