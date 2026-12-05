@@ -17,6 +17,9 @@
 
 #define ECHO_MAX_LENGTH 32
 
+// строка команды text: ровно 32 символа, столько же мест в очереди приёма
+static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
+
 static void cmd_help(const command_t *command);
 static void cmd_info(const command_t *command);
 static void cmd_uptime(const command_t *command);
@@ -32,6 +35,10 @@ static void cmd_profiling_reset(const command_t *command);
 static void cmd_edge(const command_t *command);
 static void cmd_loop(const command_t *command);
 static void cmd_echo(const command_t *command);
+static void cmd_link(const command_t *command);
+static void cmd_baud_shift(const command_t *command);
+static void cmd_text(const command_t *command);
+static void cmd_parity(const command_t *command);
 
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
@@ -49,6 +56,10 @@ const api_command_t api_commands[] = {
     {"edge", "rise and fall of the RC line: edge pp|od", cmd_edge},
     {"loop", "UART0 loopback: loop internal|pins", cmd_loop},
     {"echo", "text through UART0 and back: echo <text>", cmd_echo},
+    {"link", "text from UART0 to UART1 and back: link <text>", cmd_link},
+    {"baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift},
+    {"text", "32 characters from UART1 to UART0", cmd_text},
+    {"parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity},
 };
 
 const uint32_t api_commands_count = sizeof(api_commands) / sizeof(api_commands[0]);
@@ -365,4 +376,20 @@ static void cmd_echo(const command_t *command)
     {
         puts("error: uart is busy");
     }
+}
+
+static void cmd_link(const command_t *command)
+{
+}
+
+static void cmd_baud_shift(const command_t *command)
+{
+}
+
+static void cmd_text(const command_t *command)
+{
+}
+
+static void cmd_parity(const command_t *command)
+{
 }
