@@ -21,3 +21,5 @@ bool platform_button_read(void);
 // единица или ноль на линии; в режиме открытого стока единица —
 // отпущенная линия, которую поднимает внутренняя подтяжка
 void platform_line_set(platform_line_mode_t mode, bool high);
+
+float platform_voltage_read(void);
