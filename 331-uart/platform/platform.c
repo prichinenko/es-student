@@ -13,6 +13,8 @@
 
 #define UART0_TX_PIN 0
 #define UART0_RX_PIN 1
+#define UART1_TX_PIN 8
+#define UART1_RX_PIN 9
 
 #define UART_BAUD 115200
 
@@ -39,6 +41,9 @@ void platform_init(void)
     // делитель, формат 8N1, очереди, включение модуля
     uart_init(uart0, UART_BAUD);
     platform_uart_loop_set(false);
+    uart_init(uart1, UART_BAUD);
+    gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
+    gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
 }
 
 void platform_led_set(bool on)
