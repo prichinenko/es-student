@@ -6,6 +6,7 @@
 #include "button-task/button-task.h"
 #include "pi-task/pi-task.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -98,6 +99,10 @@ int main()
         profiling_start(STOPWATCH_EDGE);
         edge_task_handle();
         profiling_stop(STOPWATCH_EDGE);
+
+        profiling_start(STOPWATCH_UART);
+        uart_task_handle();
+        profiling_stop(STOPWATCH_UART);
 
         profiling_start(STOPWATCH_COMMAND);
         // принятая строка становится командой, команда — действием прибора

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 // режим вывода GP22, который ведёт линию RC-цепи
 typedef enum

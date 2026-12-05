@@ -6,6 +6,7 @@
 #include "pi-task/pi-task.h"
 #include "profiling/profiling.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -13,6 +14,8 @@
 #include <errno.h>
 #include <string.h>
 #include <stdint.h>
+
+#define ECHO_MAX_LENGTH 32
 
 static void cmd_help(const command_t *command);
 static void cmd_info(const command_t *command);
@@ -278,8 +281,88 @@ static void cmd_edge(const command_t *command)
 
 static void cmd_loop(const command_t *command)
 {
+    if (command->argc != 1)
+    {
+        puts("error: usage loop internal|pins");
+        return;
+    }
+
+    const char *mode = command->argv[0];
+
+    if (strcmp(mode, "internal") == 0)
+    {
+        platform_uart_loop_set(true);
+    }
+    else if (strcmp(mode, "pins") == 0)
+    {
+        platform_uart_loop_set(false);
+    }
+    else
+    {
+        puts("error: usage loop internal|pins");
+        return;
+    }
+
+    printf("loop: %s\n", mode);
+}
+
+static void print_bytes(const uint8_t *data, size_t size)
+{
+    for (size_t i = 0; i < size; ++i)
+    {
+        putchar(isprint(data[i]) ? data[i] : '.');
+    }
+}
+
+static void print_errors(uint32_t errors)
+{
+    printf("err:");
+
+    if (errors == 0)
+    {
+        printf(" none");
+        return;
+    }
+
+    if (errors & PLATFORM_UART_FE)
+        printf(" FE");
+    if (errors & PLATFORM_UART_PE)
+        printf(" PE");
+    if (errors & PLATFORM_UART_BE)
+        printf(" BE");
+    if (errors & PLATFORM_UART_OE)
+        printf(" OE");
+}
+
+static void print_echo(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("rx: ");
+    print_bytes(data, size);
+    putchar(' ');
+    print_errors(errors);
+    putchar('\n');
 }
 
 static void cmd_echo(const command_t *command)
 {
+    if (command->argc != 1)
+    {
+        puts("error: usage echo <text>");
+        return;
+    }
+
+    const char *text = command->argv[0];
+    size_t size = strlen(text);
+
+    if (size > ECHO_MAX_LENGTH)
+    {
+        puts("error: text longer than 32");
+        return;
+    }
+
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART0,
+                         (const uint8_t *)text, size, print_echo))
+    {
+        puts("error: uart is busy");
+    }
 }

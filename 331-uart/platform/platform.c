@@ -122,7 +122,7 @@ bool platform_uart_put(platform_uart_t uart, uint8_t byte)
         return false;
     }
 
-    // \Uffffffff\Uffffffff \Uffffffff\Uffffffff \Uffffffff\Uffffffff\Uffffffff uart_putc_raw() \Uffffffff\Uffffffff\Uffffffff  uart_putc_raw(u, byte);
+    uart_putc_raw(u, byte);
     return true;
 }
 
