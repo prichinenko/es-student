@@ -20,6 +20,9 @@
 // строка команды text: ровно 32 символа, столько же мест в очереди приёма
 static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 
+// блок команды block — 64 байта, вдвое длиннее очереди приёма
+#define BLOCK_SIZE 64
+
 static void cmd_help(const command_t *command);
 static void cmd_info(const command_t *command);
 static void cmd_uptime(const command_t *command);
@@ -39,6 +42,7 @@ static void cmd_link(const command_t *command);
 static void cmd_baud_shift(const command_t *command);
 static void cmd_text(const command_t *command);
 static void cmd_parity(const command_t *command);
+static void cmd_block(const command_t *command);
 
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
@@ -60,6 +64,7 @@ const api_command_t api_commands[] = {
     {"baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift},
     {"text", "32 characters from UART1 to UART0", cmd_text},
     {"parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity},
+    {"block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block},
 };
 
 const uint32_t api_commands_count = sizeof(api_commands) / sizeof(api_commands[0]);
@@ -516,4 +521,8 @@ static void cmd_parity(const command_t *command)
 
     printf("parity: uart0 %s, uart1 %s\n",
            command->argv[0], command->argv[1]);
+}
+
+static void cmd_block(const command_t *command)
+{
 }
