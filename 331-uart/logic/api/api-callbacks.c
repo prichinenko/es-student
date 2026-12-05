@@ -27,6 +27,8 @@ static void cmd_button(const command_t *command);
 static void cmd_profiling(const command_t *command);
 static void cmd_profiling_reset(const command_t *command);
 static void cmd_edge(const command_t *command);
+static void cmd_loop(const command_t *command);
+static void cmd_echo(const command_t *command);
 
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
@@ -42,6 +44,8 @@ const api_command_t api_commands[] = {
     {"profiling", "profiling", cmd_profiling},
     {"profiling_reset", "profiling reset", cmd_profiling_reset},
     {"edge", "rise and fall of the RC line: edge pp|od", cmd_edge},
+    {"loop", "UART0 loopback: loop internal|pins", cmd_loop},
+    {"echo", "text through UART0 and back: echo <text>", cmd_echo},
 };
 
 const uint32_t api_commands_count = sizeof(api_commands) / sizeof(api_commands[0]);
@@ -270,4 +274,12 @@ static void cmd_edge(const command_t *command)
 
     if (!edge_task_start(mode, print_edge))
         puts("error: edge is busy");
+}
+
+static void cmd_loop(const command_t *command)
+{
+}
+
+static void cmd_echo(const command_t *command)
+{
 }
