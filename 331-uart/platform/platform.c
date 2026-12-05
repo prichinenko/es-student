@@ -25,6 +25,8 @@
 static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
 static volatile uint32_t rx_count;
 
+static void on_uart0_rx(void);
+
 void platform_init(void)
 {
     stdio_init_all();
@@ -124,8 +126,12 @@ void platform_uart_clear(platform_uart_t uart)
         (void)uart_get_hw(u)->dr;
     }
 
-    // \Uffffffff\Uffffffff \UffffffffARTECR \Uffffffff\Uffffffff\Uffffffff\Uffffffff\Uffffffff\Uffffffff\Uffffffff\Uffffffff
     uart_get_hw(u)->rsr = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        rx_count = 0;
+    }
 }
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
@@ -151,7 +157,27 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
     uart_inst_t *u = uart_of(uart);
     size_t n = 0;
 
-    while (uart_is_readable(u) && n < size)
+    if (uart == PLATFORM_UART0)
+    {
+        // Задача вызывает read после окончания передачи и паузы на линии.
+        size_t buffered = rx_count;
+        size_t take = buffered < size ? buffered : size;
+
+        for (size_t i = 0; i < take; ++i)
+        {
+            data[n++] = rx_buffer[i];
+        }
+
+        // Если вызывающий запросил только часть данных, сохраняем остаток.
+        for (size_t i = take; i < buffered; ++i)
+        {
+            rx_buffer[i - take] = rx_buffer[i];
+        }
+        rx_count = buffered - take;
+    }
+
+    // В FIFO могут оставаться последние байты сообщения.
+    while (n < size && uart_is_readable(u))
     {
         data[n++] = uart_get_hw(u)->dr & 0xff;
     }

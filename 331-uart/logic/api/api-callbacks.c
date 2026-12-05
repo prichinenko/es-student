@@ -523,6 +523,62 @@ static void cmd_parity(const command_t *command)
            command->argv[0], command->argv[1]);
 }
 
+static uint8_t block_data[BLOCK_SIZE];
+static bool block_uses_irq;
+
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    platform_uart_rx_irq_set(false);
+
+    // В poll ожидаем первые 32 байта. Сравниваем ровно принятый префикс.
+    bool match = size > 0 && size <= sizeof(block_data) &&
+                 memcmp(data, block_data, size) == 0;
+
+    printf("block %s: %u/%u %s, ",
+           block_uses_irq ? "irq" : "poll",
+           (unsigned int)size,
+           (unsigned int)sizeof(block_data),
+           match ? "match" : "mismatch");
+
+    print_errors(errors);
+    putchar('\n');
+}
+
 static void cmd_block(const command_t *command)
 {
+    if (command->argc != 1)
+    {
+        puts("error: usage block irq|poll");
+        return;
+    }
+
+    bool use_irq;
+    if (strcmp(command->argv[0], "irq") == 0)
+    {
+        use_irq = true;
+    }
+    else if (strcmp(command->argv[0], "poll") == 0)
+    {
+        use_irq = false;
+    }
+    else
+    {
+        puts("error: usage block irq|poll");
+        return;
+    }
+
+    for (size_t i = 0; i < sizeof(block_data); ++i)
+    {
+        block_data[i] = (uint8_t)i;
+    }
+
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0,
+                         block_data, sizeof(block_data), print_block))
+    {
+        puts("error: uart is busy");
+        return;
+    }
+
+    block_uses_irq = use_irq;
+    platform_uart_rx_irq_set(use_irq);
 }
