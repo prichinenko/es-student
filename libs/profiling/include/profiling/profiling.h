@@ -15,6 +15,7 @@ typedef enum
     STOPWATCH_LED,
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
+    STOPWATCH_EDGE,
     STOPWATCH_COUNT
 } profiling_stopwatch_t;
 
