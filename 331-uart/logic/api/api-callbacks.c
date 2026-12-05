@@ -15,6 +15,12 @@
 #include <string.h>
 #include <stdint.h>
 
+// осциллограмма команды scope: блок АЦП на 8,2 мс и текст, который
+// помещается в него на самой медленной скорости
+#define SCOPE_SAMPLES PLATFORM_BLOCK_MAX
+#define SCOPE_BAUD_MIN 9600
+#define SCOPE_TEXT_MAX 4
+
 #define ECHO_MAX_LENGTH 32
 
 // строка команды text: ровно 32 символа, столько же мест в очереди приёма
@@ -43,6 +49,7 @@ static void cmd_baud_shift(const command_t *command);
 static void cmd_text(const command_t *command);
 static void cmd_parity(const command_t *command);
 static void cmd_block(const command_t *command);
+static void cmd_scope(const command_t *command);
 
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
@@ -65,6 +72,7 @@ const api_command_t api_commands[] = {
     {"text", "32 characters from UART1 to UART0", cmd_text},
     {"parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity},
     {"block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block},
+    {"scope", "UART0 line on ADC: scope <baud> <text>", cmd_scope},
 };
 
 const uint32_t api_commands_count = sizeof(api_commands) / sizeof(api_commands[0]);
@@ -581,4 +589,8 @@ static void cmd_block(const command_t *command)
 
     block_uses_irq = use_irq;
     platform_uart_rx_irq_set(use_irq);
+}
+
+static void cmd_scope(const command_t *command)
+{
 }

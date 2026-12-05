@@ -53,6 +53,7 @@ target_link_libraries(platform
     PRIVATE pico_stdlib
     PRIVATE hardware_adc
     PRIVATE hardware_uart
+    PRIVATE hardware_dma 
 )
 
 add_library(logic STATIC
