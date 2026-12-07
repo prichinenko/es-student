@@ -15,6 +15,7 @@
 #include "systime/systime.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "api/api.h"
+#include "block-task/block-task.h"
 
 typedef enum
 {
@@ -101,6 +102,7 @@ int main()
         profiling_stop(STOPWATCH_EDGE);
 
         profiling_start(STOPWATCH_UART);
+        block_task_handle();
         uart_task_handle();
         profiling_stop(STOPWATCH_UART);
 

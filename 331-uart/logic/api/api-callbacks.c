@@ -7,6 +7,7 @@
 #include "profiling/profiling.h"
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "block-task/block-task.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -591,6 +592,94 @@ static void cmd_block(const command_t *command)
     platform_uart_rx_irq_set(use_irq);
 }
 
+static uint32_t scope_baud;
+static uint8_t scope_rx[SCOPE_TEXT_MAX];
+static size_t scope_rx_size;
+static uint32_t scope_rx_errors;
+
+static void scope_set_baud(uint32_t baud)
+{
+    platform_uart_baud_set(PLATFORM_UART0, baud);
+    platform_uart_baud_set(PLATFORM_UART1, baud);
+}
+
+static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
+{
+    scope_rx_size = size < sizeof(scope_rx) ? size : sizeof(scope_rx);
+    memcpy(scope_rx, data, scope_rx_size);
+    scope_rx_errors = errors;
+}
+
+static void print_scope(const uint16_t *samples, uint32_t count,
+                        uint32_t time_us)
+{
+    (void)time_us;
+    scope_set_baud(115200);
+
+    printf("scope: %lu samples, %lu Hz, %lu baud, uart1 ",
+           (unsigned long)count,
+           (unsigned long)PLATFORM_SAMPLE_RATE_HZ,
+           (unsigned long)scope_baud);
+    print_bytes(scope_rx, scope_rx_size);
+    putchar(' ');
+    print_errors(scope_rx_errors);
+    putchar('\n');
+
+    for (uint32_t i = 0; i < count; ++i)
+    {
+        printf("%u", (unsigned int)samples[i]);
+        putchar((i % 16 == 15 || i + 1 == count) ? '\n' : ' ');
+    }
+
+    puts("scope: end");
+}
+
 static void cmd_scope(const command_t *command)
 {
+    uint32_t baud;
+
+    if (command->argc != 2 ||
+        !parse_u32(command->argv[0], &baud) ||
+        baud < SCOPE_BAUD_MIN || baud > 115200)
+    {
+        puts("error: usage scope <baud> <text>");
+        return;
+    }
+
+    const char *text = command->argv[1];
+    size_t size = strlen(text);
+    if (size == 0 || size > SCOPE_TEXT_MAX)
+    {
+        puts("error: usage scope <baud> <text>");
+        return;
+    }
+
+    if (platform_adc_busy())
+    {
+        puts("error: adc busy");
+        return;
+    }
+
+    if (uart_task_busy())
+    {
+        puts("error: uart is busy");
+        return;
+    }
+
+    scope_baud = baud;
+    scope_rx_size = 0;
+    scope_rx_errors = 0;
+    scope_set_baud(baud);
+
+    if (!block_task_start(SCOPE_SAMPLES, print_scope))
+    {
+        scope_set_baud(115200);
+        puts("error: adc busy");
+        return;
+    }
+
+    // Захват уже идёт. Первые отсчёты покажут линию до старт-бита.
+    // Занятость проверена выше, размер 1..4 укладывается в UART_TASK_MAX.
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1,
+                    (const uint8_t *)text, size, print_scope_rx);
 }
