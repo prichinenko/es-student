@@ -10,14 +10,14 @@ add_compile_options(-Wall)
 
 
 # ── читаем firmware.h и вытаскиваем FIRMWARE_* ──────────────
-file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/firmware.h FIRMWARE_LINES
-     REGEX "^#define +FIRMWARE_[A-Z_]+ +\"")
+# file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/firmware.h FIRMWARE_LINES
+#      REGEX "^#define +FIRMWARE_[A-Z_]+ +\"")
 
-foreach(line IN LISTS FIRMWARE_LINES)
-    if(line MATCHES "FIRMWARE_([A-Z_]+) +\"([^\"]*)\"")
-        set("FW_${CMAKE_MATCH_1}" "${CMAKE_MATCH_2}")
-    endif()
-endforeach()
+# foreach(line IN LISTS FIRMWARE_LINES)
+#     if(line MATCHES "FIRMWARE_([A-Z_]+) +\"([^\"]*)\"")
+#         set("FW_${CMAKE_MATCH_1}" "${CMAKE_MATCH_2}")
+#     endif()
+# endforeach()
 
 # sanity-check: если что-то не нашлось — падаем с внятной ошибкой
 # foreach(name NAME VERSION PROJECT REPO)
@@ -36,7 +36,7 @@ include(pico_sdk_import.cmake)
 project(411_i2c_spi)
 pico_sdk_init()
 
-add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
+add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs EXCLUDE_FROM_ALL)
 
 add_library(platform STATIC platform/platform.c)
 target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
