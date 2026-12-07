@@ -1,3 +1,9 @@
+#include "api/api-commands.h"
+#include "platform/platform.h"
+
+#include <stdio.h>
+#include <string.h>
+
 static int hex_digit(char c)
 {
     if (c >= '0' && c <= '9')
@@ -72,3 +78,22 @@ static void cmd_i2c_write_reg(const command_t *command)
 
     printf("i2c: addr 0x%02X reg 0x%02X sent 0x%02X\n", address, reg, value);
 }
+
+static void cmd_help(const command_t *command)
+{
+    (void)command;
+
+    for (uint32_t i = 0; i < api_commands_count; ++i)
+    {
+        printf("%-16s %s\n", api_commands[i].name, api_commands[i].help);
+    }
+}
+
+const api_command_t api_commands[] = {
+    {"help", "list of commands", cmd_help},
+    {"i2c_write_reg", "<address> <register> <value>", cmd_i2c_write_reg},
+    {"i2c_read_reg", "<address> <register>", cmd_i2c_read_reg},
+};
+
+const uint32_t api_commands_count =
+    sizeof(api_commands) / sizeof(api_commands[0]);
