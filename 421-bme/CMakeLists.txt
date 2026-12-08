@@ -38,7 +38,8 @@ pico_sdk_init()
 
 add_compile_definitions(PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000)
 
-add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs EXCLUDE_FROM_ALL)
+add_subdirectory(../libs/stdio-text-protocol stdio-text-protocol)
+add_subdirectory(../libs/bme280-driver bme280-driver)
 
 add_library(platform STATIC platform/platform.c)
 target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
