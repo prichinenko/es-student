@@ -24,12 +24,6 @@ static bool write_byte(bme280_t *sensor, uint8_t reg, uint8_t value)
     return sensor->write(sensor->interface, reg, &value, 1);
 }
 
-enum
-{
-    RESET_STARTUP_US = 2000,
-    READY_TIMEOUT_US = 20000
-};
-
 static bme280_status_t wait_ready(bme280_t *sensor, bool resetting)
 {
     uint64_t start = sensor->time_us(sensor->interface);
@@ -173,29 +167,10 @@ static bme280_status_t pending(const bme280_t *sensor)
     return BME280_UNIMPLEMENTED;
 }
 
-bme280_status_t bme280_write_reg(bme280_t *sensor, uint8_t reg,
-                                 uint8_t value)
-{
-    (void)reg;
-    (void)value;
-    return pending(sensor);
-}
-
-bme280_status_t bme280_measure_raw(bme280_t *sensor, bme280_raw_t *out)
-{
-    (void)out;
-    return pending(sensor);
-}
-
 bme280_status_t bme280_measure(bme280_t *sensor, bme280_sample_t *out)
 {
     (void)out;
     return pending(sensor);
-}
-
-static bool write_byte(bme280_t *sensor, uint8_t reg, uint8_t value)
-{
-    return sensor->write(sensor->interface, reg, &value, 1);
 }
 
 static uint32_t read_adc20(const uint8_t *bytes)
@@ -255,36 +230,4 @@ bme280_status_t bme280_write_reg(bme280_t *sensor,
 
     sensor->ready = false;
     return write_byte(sensor, reg, value) ? BME280_OK : BME280_IO_ERROR;
-}
-
-static bme280_status_t wait_ready(bme280_t *sensor, bool resetting)
-{
-    uint64_t start = sensor->time_us(sensor->interface);
-    if (resetting)
-    {
-        while (sensor->time_us(sensor->interface) - start < RESET_STARTUP_US)
-        {
-        }
-    }
-
-    while (sensor->time_us(sensor->interface) - start < READY_TIMEOUT_US)
-    {
-        uint8_t regs[2] = {0};
-        if (!sensor->read(sensor->interface, REG_STATUS, regs, resetting ? 1 : 2))
-            return BME280_IO_ERROR;
-
-        if (sensor->time_us(sensor->interface) - start >= READY_TIMEOUT_US)
-            break;
-
-        if (resetting ? !(regs[0] & STATUS_IM_UPDATE)
-                      : !(regs[0] & STATUS_MEASURING) && !(regs[1] & MODE_MASK))
-            return BME280_OK;
-    }
-
-    if (sensor->log != NULL)
-        sensor->log(sensor->interface, resetting
-                                           ? "Истекло время ожидания после сброса"
-                                           : "Истекло время ожидания измерения");
-
-    return BME280_TIMEOUT;
 }

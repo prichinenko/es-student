@@ -1,0 +1,43 @@
+задание: 4.2.2
+проект: 421-bme
+устройство: 2e8a:000a
+серийный номер: 500315196058780C
+порт: /dev/ttyACM0
+начало: 2026-12-08T21:00:11
+   0.000 --> bme_init 0x76
+   0.001 <-- bme_init 0x76
+   0.005 <-- BME280_OK
+   0.006 --> write_reg 0xE0 0xB6
+   0.006 <-- write_reg 0xE0 0xB6
+   0.007 <-- BME280_OK
+   0.007 --> read_regs 0xF3 1
+   0.007 <-- read_regs 0xF3 1
+   0.008 <-- BME280_OK 0x01
+   0.008 --> read_regs 0xF3 1
+   0.009 <-- read_regs 0xF3 1
+   0.010 <-- BME280_OK 0x00
+   0.010 --> write_reg 0xF2 0x01
+   0.010 <-- write_reg 0xF2 0x01
+   0.011 <-- BME280_OK
+   0.011 --> write_reg 0xF4 0x25
+   0.012 <-- write_reg 0xF4 0x25
+   0.012 <-- BME280_OK
+   0.032 --> read_regs 0xF4 1
+   0.033 <-- read_regs 0xF4 1
+   0.033 <-- BME280_OK 0x24
+   0.033 --> read_regs 0xF7 8
+   0.034 <-- read_regs 0xF7 8
+   0.036 <-- BME280_OK 0x51 0x10 0x00 0x84 0x5F 0x00 0x5D 0xDB
+   0.036 --> read_regs 0xF7 8
+   0.037 <-- read_regs 0xF7 8
+   0.039 <-- BME280_OK 0x51 0x10 0x00 0x84 0x5F 0x00 0x5D 0xDB
+   0.039 --> bme_raw
+   0.039 <-- bme_raw
+   0.040 <-- BME280_BAD_ARGUMENT
+   0.040 --> bme_init 0x76
+   0.041 <-- bme_init 0x76
+   0.045 <-- BME280_OK
+   0.045 --> bme_raw
+   0.045 <-- bme_raw
+   0.056 <-- BME280_OK 542192 332032 23959
+   0.057 Проверка 4.2.2 пройдена

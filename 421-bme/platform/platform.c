@@ -63,25 +63,3 @@ uint64_t platform_time_us(void *interface)
     (void)interface;
     return time_us_64();
 }
-
-bool platform_bme_write(void *interface, uint8_t reg,
-                        const uint8_t *data, size_t size)
-{
-    const platform_bme_bus_t *bus = interface;
-    uint8_t bytes[257];
-
-    if (size == 0 || size > sizeof bytes - 1)
-        return false;
-
-    bytes[0] = reg;
-    memcpy(bytes + 1, data, size);
-
-    return i2c_write_timeout_us(i2c0, bus->address, bytes, size + 1,
-                                false, I2C_TIMEOUT_US) == (int)(size + 1);
-}
-
-uint64_t platform_time_us(void *interface)
-{
-    (void)interface;
-    return time_us_64();
-}
