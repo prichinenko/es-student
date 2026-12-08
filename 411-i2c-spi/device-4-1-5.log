@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 500315196058780C
 порт: /dev/ttyACM0
-начало: 2026-12-08T11:22:17
+начало: 2026-12-08T19:28:38
    0.000 --> help
    0.000 <-- help
    0.001 <-- help             list of commands
@@ -16,4 +16,13 @@
    0.003 <-- error: usage spi_read <cs> <command> [pause_us]
    0.003 --> i2c_read_reg 0x76 0xD0
    0.004 <-- i2c_read_reg 0x76 0xD0
-   0.014 <-- error: i2c transfer
+   0.004 <-- i2c: addr 0x76 reg 0xD0 value 0x60
+   0.004 --> i2c_read_reg 0x43 0x01
+   0.005 <-- i2c_read_reg 0x43 0x01
+   0.005 <-- error: i2c transfer
+   0.005 --> spi_write 0x01 0x00 0x65
+   0.008 <-- spi_write 0x01 0x00 0x65
+   0.008 <-- spi: cs 0x01 command 0x00 sent 0x65
+   0.008 --> i2c_read_reg 0x42 0x01
+   0.009 <-- i2c_read_reg 0x42 0x01
+   0.010 <-- i2c: addr 0x42 reg 0x01 value 0x00
