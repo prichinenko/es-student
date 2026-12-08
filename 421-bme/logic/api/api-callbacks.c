@@ -225,6 +225,20 @@ static void measure(const command_t *command)
     print_sample(status, &sample);
 }
 
+static uint32_t period_ms;
+static uint64_t next_poll_us;
+
+static void bme_tm(const command_t *command)
+{
+    uint32_t requested;
+    // разобрать один аргумент через read_decimal() с пределом UINT32_MAX
+    // при ошибке напечатать BME280_BAD_ARGUMENT и оставить прежний период
+
+    period_ms = requested;
+    next_poll_us = platform_time_us(NULL) + (uint64_t)period_ms * 1000;
+    puts("BME280_OK");
+}
+
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
     {"bme_init", "[address]", bme_init},
@@ -233,6 +247,7 @@ const api_command_t api_commands[] = {
     {"bme_raw", "raw T, P and H", bme_raw},
     {"read_regs", "<register> <count>", read_regs},
     {"measure", "T, P and H", measure},
+    {"bme_tm", "<period_ms>", bme_tm},
 };
 
 const uint32_t api_commands_count =
