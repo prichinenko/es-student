@@ -203,7 +203,7 @@ static void print_sample(bme280_status_t status, const bme280_sample_t *sample)
         uint32_t magnitude = (uint32_t)(t < 0 ? -(int64_t)t : t);
         uint32_t h = sample->humidity_milli_pct;
 
-        printf(" %s%" PRIu32 ".%02" PRIu32 " \UffffffffC, %" PRIu32
+        printf(" %s%" PRIu32 ".%02" PRIu32 " \u00B0C, %" PRIu32
                " Pa, %" PRIu32 ".%03" PRIu32 " %%RH",
                t < 0 ? "-" : "", magnitude / 100, magnitude % 100,
                sample->pressure_pa, h / 1000, h % 1000);

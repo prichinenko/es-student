@@ -1,6 +1,8 @@
 #include "bme280-driver.h"
 #include "bme280-regs.h"
 
+static bool read_calibration(bme280_t *sensor, bme280_calibration_t *out);
+
 enum
 {
     RESET_STARTUP_US = 2000,
