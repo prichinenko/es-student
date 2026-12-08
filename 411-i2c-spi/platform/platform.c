@@ -3,6 +3,14 @@
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
 #include "pico/multicore.h"
+#include "pico/i2c_slave.h"
+
+static enum
+{
+    I2C_REGISTER,
+    I2C_VALUE,
+    I2C_DONE
+} i2c_phase;
 
 enum
 {
@@ -11,6 +19,11 @@ enum
     BUS_BAUD = 100000,
     I2C_TIMEOUT_US = 10000,
     SPI_CS_HOLD_US = 2
+};
+
+enum
+{
+    SPI_SLAVE_CS = 13
 };
 
 static const uint spi_cs_pins[PLATFORM_SPI_CS_COUNT] = {16, 5};
@@ -111,4 +124,99 @@ void platform_led_set(bool on)
 uint32_t platform_time_ms(void)
 {
     return to_ms_since_boot(get_absolute_time());
+}
+
+void platform_spi_slave_reset(void)
+{
+    spi_init(spi1, BUS_BAUD);
+    spi_set_format(spi1, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
+    spi_set_slave(spi1, true);
+
+    // Пока ведущий передаёт команду, он получает фиктивный байт.
+    spi_get_hw(spi1)->dr = 0x00;
+}
+
+bool platform_spi_slave_selected(void)
+{
+    return !gpio_get(SPI_SLAVE_CS);
+}
+
+bool platform_spi_slave_receive(uint8_t *byte)
+{
+    if (!spi_is_readable(spi1))
+    {
+        return false;
+    }
+
+    *byte = (uint8_t)spi_get_hw(spi1)->dr;
+    return true;
+}
+
+void platform_spi_slave_reply(uint8_t byte)
+{
+    spi_get_hw(spi1)->dr = byte;
+}
+
+static void i2c_slave_event(i2c_inst_t *i2c, i2c_slave_event_t event)
+{
+    switch (event)
+    {
+    case I2C_SLAVE_RECEIVE:
+        while (i2c_get_read_available(i2c))
+        {
+            uint8_t byte = i2c_read_byte_raw(i2c);
+
+            if (i2c_phase == I2C_REGISTER)
+            {
+                i2c_register = byte;
+                i2c_phase = I2C_VALUE;
+            }
+            else if (i2c_phase == I2C_VALUE)
+            {
+                i2c_write_register(i2c_register, byte);
+                i2c_phase = I2C_DONE;
+            }
+        }
+        break;
+
+    case I2C_SLAVE_REQUEST:
+        i2c_write_byte_raw(i2c, i2c_read_register(i2c_register));
+        break;
+
+    case I2C_SLAVE_FINISH:
+        // Номер регистра сохраняется для чтения после повторного START.
+        i2c_phase = I2C_REGISTER;
+        break;
+    }
+}
+
+void platform_slave_init(uint8_t address,
+                         platform_register_read_t read_register,
+                         platform_register_write_t write_register)
+{
+    gpio_init(PICO_DEFAULT_LED_PIN);
+    gpio_put(PICO_DEFAULT_LED_PIN, 0);
+    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
+
+    i2c_read_register = read_register;
+    i2c_write_register = write_register;
+
+    i2c_init(i2c1, BUS_BAUD);
+    gpio_disable_pulls(6);
+    gpio_set_function(6, GPIO_FUNC_I2C); // SDA ведомого
+    gpio_disable_pulls(7);
+    gpio_set_function(7, GPIO_FUNC_I2C); // SCL ведомого
+    i2c_slave_init(i2c1, address, i2c_slave_event);
+
+    platform_spi_slave_reset();
+    gpio_pull_up(SPI_SLAVE_CS);
+    gpio_set_function(10, GPIO_FUNC_SPI);           // SCK
+    gpio_set_function(11, GPIO_FUNC_SPI);           // TX ведомого, MISO
+    gpio_set_function(12, GPIO_FUNC_SPI);           // RX ведомого, MOSI
+    gpio_set_function(SPI_SLAVE_CS, GPIO_FUNC_SPI); // CS
+}
+
+void platform_led_set(bool on)
+{
+    gpio_put(PICO_DEFAULT_LED_PIN, on);
 }
