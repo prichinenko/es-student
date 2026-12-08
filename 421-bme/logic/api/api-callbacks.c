@@ -214,9 +214,15 @@ static void print_sample(bme280_status_t status, const bme280_sample_t *sample)
 
 static void measure(const command_t *command)
 {
+    if (command->argc != 0)
+    {
+        puts(status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+
     bme280_sample_t sample;
-    // без аргументов вызвать bme280_measure(), иначе BME280_BAD_ARGUMENT
-    // напечатать результат через print_sample()
+    bme280_status_t status = bme280_measure(&sensor, &sample);
+    print_sample(status, &sample);
 }
 
 const api_command_t api_commands[] = {

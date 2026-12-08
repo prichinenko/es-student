@@ -157,21 +157,6 @@ bme280_status_t bme280_read_reg(bme280_t *sensor, uint8_t reg,
     return BME280_OK;
 }
 
-static bme280_status_t pending(const bme280_t *sensor)
-{
-    if (sensor == NULL)
-    {
-        return BME280_BAD_ARGUMENT;
-    }
-
-    if (!sensor->_init)
-    {
-        return BME280_NOT_INITIALIZED;
-    }
-
-    return BME280_UNIMPLEMENTED;
-}
-
 static uint32_t compensate_pressure(uint32_t adc, int32_t t_fine,
                                     const bme280_calibration_t *cal)
 {
@@ -254,8 +239,28 @@ static int32_t compensate_temperature(uint32_t adc, const bme280_calibration_t *
 
 bme280_status_t bme280_measure(bme280_t *sensor, bme280_sample_t *out)
 {
-    (void)out;
-    return pending(sensor);
+    if (!sensor)
+        return BME280_BAD_ARGUMENT;
+    if (!sensor->_init)
+        return BME280_NOT_INITIALIZED;
+    if (!out)
+        return BME280_BAD_ARGUMENT;
+
+    bme280_raw_t raw;
+    bme280_status_t status = bme280_measure_raw(sensor, &raw);
+    if (status != BME280_OK)
+        return status;
+
+    const bme280_calibration_t *cal = &sensor->calibration;
+    int32_t t_fine;
+    int32_t temperature = compensate_temperature(raw.temperature, cal, &t_fine);
+
+    *out = (bme280_sample_t){
+        .temperature_centi_c = temperature,
+        .pressure_pa = compensate_pressure(raw.pressure, t_fine, cal),
+        .humidity_milli_pct = compensate_humidity(raw.humidity, t_fine, cal),
+    };
+    return BME280_OK;
 }
 
 static uint32_t read_adc20(const uint8_t *bytes)
@@ -330,16 +335,26 @@ static int16_t signed_field(uint16_t value, uint16_t sign)
 static bool read_calibration(bme280_t *sensor, bme280_calibration_t *out)
 {
     uint8_t tp[26], h[7];
-    // прочитать 26 байтов с REG_CAL_TP_H1 в tp и 7 байтов с REG_CAL_H2_H6 в h
-    // передать sensor->interface первым аргументом обоих вызовов read
-    // при сбое любого чтения вернуть false
+    if (!sensor->read(sensor->interface, REG_CAL_TP_H1, tp, sizeof tp) ||
+        !sensor->read(sensor->interface, REG_CAL_H2_H6, h, sizeof h))
+        return false;
 
     *out = (bme280_calibration_t){
         .dig_T1 = le16(tp),
         .dig_T2 = signed_field(le16(tp + 2), 0x8000),
-        // остальные dig_T и dig_P по таблице 16, по два байта на коэффициент
+        .dig_T3 = signed_field(le16(tp + 4), 0x8000),
+        .dig_P1 = le16(tp + 6),
+        .dig_P2 = signed_field(le16(tp + 8), 0x8000),
+        .dig_P3 = signed_field(le16(tp + 10), 0x8000),
+        .dig_P4 = signed_field(le16(tp + 12), 0x8000),
+        .dig_P5 = signed_field(le16(tp + 14), 0x8000),
+        .dig_P6 = signed_field(le16(tp + 16), 0x8000),
+        .dig_P7 = signed_field(le16(tp + 18), 0x8000),
+        .dig_P8 = signed_field(le16(tp + 20), 0x8000),
+        .dig_P9 = signed_field(le16(tp + 22), 0x8000),
         .dig_H1 = tp[25],
-        // dig_H2 и dig_H3 по таблице 16
+        .dig_H2 = signed_field(le16(h), 0x8000),
+        .dig_H3 = h[2],
         .dig_H4 = signed_field((uint16_t)h[3] << 4 | (h[4] & 0x0F), 0x800),
         .dig_H5 = signed_field((uint16_t)h[5] << 4 | (h[4] >> 4), 0x800),
         .dig_H6 = (int8_t)signed_field(h[6], 0x80),
