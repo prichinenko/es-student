@@ -28,6 +28,10 @@ enum
 
 static const uint spi_cs_pins[PLATFORM_SPI_CS_COUNT] = {16, 5};
 
+static platform_register_read_t i2c_read_register;
+static platform_register_write_t i2c_write_register;
+static uint8_t i2c_register;
+
 void platform_master_init(void)
 {
     stdio_init_all();
@@ -107,18 +111,6 @@ uint8_t platform_spi_read(uint8_t cs, uint8_t command, uint8_t pause_us)
 void platform_start_core1(void (*entry)(void))
 {
     multicore_launch_core1(entry);
-}
-
-void platform_slave_init(void)
-{
-    gpio_init(PICO_DEFAULT_LED_PIN);
-    gpio_put(PICO_DEFAULT_LED_PIN, 0);
-    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
-}
-
-void platform_led_set(bool on)
-{
-    gpio_put(PICO_DEFAULT_LED_PIN, on);
 }
 
 uint32_t platform_time_ms(void)
